@@ -658,14 +658,14 @@ html:not(.js) .tabbar__bubble { display: none; }
 
   /* the gift: Plush Pepe #1, the collectible's own Lottie animation from Fragment, played with lottie-web */
   const giftEl = $('#gift');
+  /* both files are plain scripts, so the gift also shows when the page is opened straight from disk */
+  const addScript = (src) => new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = src; sc.onload = ok; sc.onerror = fail; document.head.append(sc); });
   const loadGift = () => {
-    const sc = document.createElement('script');
-    sc.src = 'lottie.min.js';
-    sc.onload = () => {
-      giftAnim = window.lottie.loadAnimation({ container: giftEl, renderer: 'svg', loop: true, autoplay: false, path: 'gift.json', rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
-      giftAnim.addEventListener('DOMLoaded', () => { giftEl.classList.add('is-ready'); if (reduce.matches) giftAnim.goToAndStop(60, true); else syncOrbit(); });
-    };
-    document.head.append(sc);
+    Promise.all([addScript('lottie.min.js?v=2'), addScript('gift.js?v=2')]).then(() => {
+      giftAnim = window.lottie.loadAnimation({ container: giftEl, renderer: 'svg', loop: true, autoplay: false, animationData: window.EAERA_GIFT, rendererSettings: { preserveAspectRatio: 'xMidYMid meet' } });
+      const ready = () => { giftEl.classList.add('is-ready'); if (reduce.matches) giftAnim.goToAndStop(60, true); else syncOrbit(); };
+      if (giftAnim.isLoaded) ready(); else giftAnim.addEventListener('DOMLoaded', ready);
+    }).catch(() => {});
   };
   if ('requestIdleCallback' in window) requestIdleCallback(loadGift, { timeout: 1200 }); else setTimeout(loadGift, 300);
 
