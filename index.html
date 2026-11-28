@@ -8,7 +8,15 @@
 <meta name="theme-color" content="#4a5666">
 <meta property="og:title" content="eAera">
 <meta property="og:description" content="Профиль, работы и контакт.">
-<meta property="og:image" content="avatar.webp">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://itsmeeaera.github.io/">
+<meta property="og:site_name" content="eAera">
+<meta property="og:image" content="https://itsmeeaera.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="eAera: аватар, Plush Pepe в пузыре и ник">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://itsmeeaera.github.io/og.jpg">
 <link rel="icon" href="avatar.webp">
 <link rel="preload" as="image" href="avatar.webp" fetchpriority="high">
 <script>document.documentElement.classList.add('js')</script>
@@ -23,7 +31,7 @@
 /* Hallmark · waive 77 · the body is a 34rem Telegram profile column at every width · the phone column is the reference the user sent */
 /* Hallmark · waive 39b · action tiles and tab bar items are iOS tiles, icon over label · copied from the Telegram profile actions */
 /* Hallmark · waive 81 · span.rimglow is a light, not a picture slot · the blurred bloom of the contour light round the avatar */
-/* Hallmark · answered F8 · one scroll pattern, the collapsing Telegram header, on two layers: the avatar and the pattern */
+/* Hallmark · answered F8 · one scroll pattern, the collapsing Telegram header, on two layers: the avatar and the pattern; the tilt parallax is pointer and gyroscope, not scroll */
 /* Hallmark · dismissed 29 · one soft lightness step behind the avatar, as in the user's Telegram screenshot; the bars are iOS glass; the bubble's glow is the light the user asked it to cast on the avatar */
 
 :root {
@@ -33,7 +41,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --col: 34rem;
-  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-toast: 500;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500;
 
   --color-paper: oklch(42% 0.03 252);
   --color-light: oklch(49% 0.03 250);
@@ -67,6 +75,8 @@
   --color-shine: oklch(100% 0 0 / 0.7);
   --color-status: oklch(93% 0.06 225);
   --color-snow: oklch(98% 0.006 240);
+  --color-cap: oklch(99% 0.004 240 / 0.96);
+  --color-text-shadow: oklch(12% 0.02 258 / 0.6);
 
   --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-body: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -102,6 +112,9 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .avatar-sink { position: relative; width: 100%; height: 100%; }
 .avatar { position: relative; z-index: 2; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; transition: transform var(--dur-short) var(--ease-out); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+/* parallax: the scene shifts in layers with the phone's tilt or the pointer */
+.avatar, .rimglow { translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px); }
+.pattern { transform: translate3d(calc(var(--tx, 0) * -16px), calc(var(--ty, 0) * -12px), 0); }
 /* contour light from the bubble: only the rim of the avatar that faces it */
 .avatar::before, .avatar::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
   background: conic-gradient(from calc(var(--la, 125deg) - 80deg), transparent, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 80deg, transparent 160deg); }
@@ -204,13 +217,21 @@ html:not(.js) .tabbar__bubble { display: none; }
 .toast.is-on { opacity: 1; transform: none; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-out); }
 .toast .ico { width: 20px; height: 20px; color: var(--color-accent-text); }
 
-/* avatar viewer */
-.viewer { width: min(24rem, 88vw); max-width: none; padding: 0; border: 0; background: none; overflow: visible; }
-.viewer::backdrop { background: var(--color-scrim); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.viewer[open] { animation: zoom var(--dur-long) var(--ease-out); }
-.viewer[open]::backdrop { animation: fade var(--dur-short) var(--ease-out); }
-.viewer img { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--radius-card); object-fit: cover; cursor: zoom-out; }
-@keyframes zoom { from { opacity: 0; transform: scale(0.55); } }
+/* the avatar opens like Telegram's: the circle grows into a full-width square photo, the name drops to its corner */
+.expand { position: fixed; inset: 0; z-index: var(--z-modal); display: none; }
+.expand.is-open { display: block; }
+.expand__scrim { position: absolute; inset: 0; background: var(--color-scrim); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.expand__photo { position: absolute; left: 0; right: 0; top: 0; width: min(100%, var(--col)); margin: 0 auto; aspect-ratio: 1; overflow: hidden; transform-origin: 0 0; cursor: zoom-out; }
+.expand__photo img { width: 100%; height: 100%; object-fit: cover; }
+/* the current avatar is a circle cropped from a screenshot: zoom to the square inside it. Remove this line once avatar.webp is a real square photo */
+.expand__photo img { scale: 1.42; }
+.expand__cap { position: absolute; left: var(--space-md); bottom: var(--space-md); text-align: left; text-shadow: 0 1px 12px var(--color-text-shadow); }
+.expand__name { display: block; font-family: var(--font-display); font-size: 2rem; font-weight: 700; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.expand__sub { display: block; color: var(--color-ink-2); }
+.expand__close { position: absolute; top: max(var(--space-md), env(safe-area-inset-top)); right: var(--space-md); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-bar); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); transition: transform var(--dur-micro) var(--ease-out); }
+.expand__close:active { transform: scale(0.92); }
+.expand__close .ico { width: 20px; height: 20px; }
+@media (min-width: 48rem) { .expand__photo { top: 6vh; border-radius: var(--radius-card); } }
 @keyframes fade { from { opacity: 0; } }
 
 /* scroll: the avatar sinks into the title bar, the pattern fades */
@@ -250,6 +271,7 @@ html:not(.js) .tabbar__bubble { display: none; }
     <feDisplacementMap in="SourceGraphic" in2="map" scale="20" xChannelSelector="R" yChannelSelector="G" result="bent"/>
     <feGaussianBlur in="bent" stdDeviation="0.5"/>
   </filter>
+  <symbol id="i-close" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-mono" overflow="visible"><text text-anchor="middle" dominant-baseline="central" fill="currentColor" transform="rotate(-14)">eA</text></symbol>
 </svg>
 
@@ -478,9 +500,14 @@ html:not(.js) .tabbar__bubble { display: none; }
   </div>
 </nav>
 
-<dialog class="viewer" aria-label="Аватар eAera">
-  <img src="avatar.webp" alt="Аватар eAera: снежное поле под тёмным небом" width="360" height="360">
-</dialog>
+<div class="expand" role="dialog" aria-modal="true" aria-label="Аватар eAera">
+  <div class="expand__scrim" data-close></div>
+  <figure class="expand__photo" data-close>
+    <img src="avatar.webp" alt="Аватар eAera: снежное поле под тёмным небом" width="360" height="360">
+    <figcaption class="expand__cap"><span class="expand__name">eAera</span><span class="expand__sub">@eaera</span></figcaption>
+  </figure>
+  <button class="expand__close" type="button" data-close aria-label="Закрыть"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></button>
+</div>
 
 <div class="toast" role="status" aria-live="polite"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg><span></span></div>
 
@@ -491,6 +518,7 @@ html:not(.js) .tabbar__bubble { display: none; }
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const smooth = () => (reduce.matches ? 'auto' : 'smooth');
+  const par = { x: 0, y: 0, tx: 0, ty: 0, raf: 0 };
 
   /* toast and copy */
   const toastEl = $('.toast');
@@ -522,18 +550,80 @@ html:not(.js) .tabbar__bubble { display: none; }
   document.addEventListener('click', (e) => { if (!menu.contains(e.target)) setMenu(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false); moreBtn.focus(); } });
 
-  /* avatar viewer */
-  const viewer = $('.viewer');
-  $('.hero .avatar').addEventListener('click', () => viewer.showModal());
-  viewer.addEventListener('click', () => viewer.close());
+  /* the avatar opens like Telegram's: tap it, or pull the page down from the top on a phone */
+  const ex = $('.expand'), exPhoto = $('.expand__photo'), exScrim = $('.expand__scrim'), exCap = $('.expand__cap'), avaBtn = $('.hero .avatar');
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  let exOpen = false;
+  const fromAvatar = () => {
+    const a = avaBtn.getBoundingClientRect(), b = exPhoto.getBoundingClientRect(), s = a.width / b.width;
+    return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${s})`;
+  };
+  const radius = () => getComputedStyle(exPhoto).borderTopLeftRadius;
+  const openAvatar = () => {
+    if (exOpen) return; exOpen = true;
+    ex.classList.add('is-open'); document.body.style.overflow = 'hidden';
+    $('.expand__close').focus({ preventScroll: true });
+    if (reduce.matches) return;
+    avaBtn.style.visibility = 'hidden';
+    const r = radius();
+    exPhoto.animate([{ transform: fromAvatar(), clipPath: 'inset(0 round 50%)' }, { transform: 'none', clipPath: `inset(0 round ${r})` }], { duration: 560, easing: EASE });
+    exScrim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    exCap.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 360, delay: 260, easing: EASE, fill: 'backwards' });
+    setTimeout(() => { if (exOpen) avaBtn.style.visibility = ''; }, 560);
+  };
+  const closeAvatar = () => {
+    if (!exOpen) return; exOpen = false;
+    let finished = false;
+    const done = () => {
+      if (finished) return; finished = true;
+      ex.classList.remove('is-open'); document.body.style.overflow = ''; avaBtn.style.visibility = ''; avaBtn.focus({ preventScroll: true });
+      [exPhoto, exScrim, exCap].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    };
+    if (reduce.matches) return done();
+    avaBtn.style.visibility = 'hidden';
+    const r = radius();
+    exCap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+    exScrim.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+    exPhoto.animate([{ transform: 'none', clipPath: `inset(0 round ${r})` }, { transform: fromAvatar(), clipPath: 'inset(0 round 50%)' }], { duration: 420, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' })
+      .finished.then(done, done);
+    /* Safari does not always settle a clip-path animation: close on time regardless */
+    setTimeout(done, 460);
+  };
+  avaBtn.addEventListener('click', openAvatar);
+  $$('[data-close]', ex).forEach((el) => el.addEventListener('click', closeAvatar));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && exOpen) closeAvatar(); });
+  /* pull to open: at the very top, dragging down stretches the avatar, past 70px it opens */
+  let pullY = null, pull = 0;
+  addEventListener('touchstart', (e) => { pullY = scrollY <= 0 && !exOpen ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+  addEventListener('touchmove', (e) => {
+    if (pullY === null) return;
+    pull = e.touches[0].clientY - pullY;
+    if (pull > 0 && !reduce.matches) { avaBtn.style.transition = 'none'; avaBtn.style.transform = `scale(${(1 + Math.min(pull, 140) / 380).toFixed(3)})`; }
+  }, { passive: true });
+  addEventListener('touchend', () => {
+    if (pullY === null) return;
+    avaBtn.style.transition = ''; avaBtn.style.transform = '';
+    if (pull > 70) openAvatar();
+    pullY = null;
+  }, { passive: true });
+  /* swipe up on the open photo closes it */
+  let exY = null;
+  ex.addEventListener('touchstart', (e) => { exY = e.touches[0].clientY; }, { passive: true });
+  ex.addEventListener('touchmove', (e) => { if (exY !== null && e.touches[0].clientY - exY < -50) { exY = null; closeAvatar(); } }, { passive: true });
 
-  /* snow: soft flakes of two sizes, stopped when switched off, hidden or under reduced motion */
+  /* snow: soft flakes of two sizes; flakes that land on the tiles, the pill and the card pile up into caps,
+     and a finger or the pointer brushes them off. Stopped when switched off, hidden or under reduced motion */
   const snow = (() => {
     const c = $('#snow'), ctx = c.getContext('2d');
-    ctx.fillStyle = getComputedStyle(root).getPropertyValue('--color-snow').trim();
+    const css = getComputedStyle(root);
+    ctx.fillStyle = css.getPropertyValue('--color-snow').trim();
     if (/^#0{6}$/.test(ctx.fillStyle)) ctx.fillStyle = 'rgb(246,248,252)';
     const ink = ctx.fillStyle;
-    let w = 0, h = 0, flakes = [], raf = 0, last = 0;
+    ctx.fillStyle = css.getPropertyValue('--color-cap').trim();
+    const capInk = /^#0{6}$/.test(ctx.fillStyle) ? 'rgba(250,251,253,0.96)' : ctx.fillStyle;
+    const COL = 3, MAXH = 8;
+    const surfaces = $$('.act, .now, .empty').map((el) => ({ el, h: null, rad: 0, rect: null }));
+    let w = 0, h = 0, flakes = [], debris = [], raf = 0, last = 0;
     const make = (any) => {
       const big = Math.random() < 0.08;
       return { x: Math.random() * w, y: any ? Math.random() * h : -10, r: big ? Math.random() * 1.5 + 2.4 : Math.random() * 1.5 + 0.6, s: Math.random() * 0.35 + 0.25, p: Math.random() * 6.28, a: big ? 0.5 : Math.random() * 0.45 + 0.4 };
@@ -544,18 +634,88 @@ html:not(.js) .tabbar__bubble { display: none; }
       const count = Math.round(Math.min(110, (w * h) / 10000));
       while (flakes.length < count) flakes.push(make(true));
       flakes.length = count;
+      surfaces.forEach((sf) => {
+        const n = Math.max(4, Math.ceil(sf.el.offsetWidth / COL));
+        if (!sf.h || sf.h.length !== n) sf.h = new Float32Array(n);
+        sf.rad = Math.min(parseFloat(getComputedStyle(sf.el).borderTopLeftRadius) || 0, sf.el.offsetHeight / 2);
+      });
     };
+    /* how far the rounded top edge drops at a given column, and how much snow that spot can hold */
+    const edge = (sf, i) => {
+      const x = i * COL + COL / 2, wd = sf.rect.width, dx = Math.min(x, wd - x), r = sf.rad;
+      if (dx >= r) return [0, 1];
+      const k = r - dx; return [r - Math.sqrt(Math.max(0, r * r - k * k)), Math.sqrt(dx / r)];
+    };
+    const visible = (r) => r.bottom > 0 && r.top > 64 && r.top < h - 96;
     const tick = (t) => {
       const k = Math.min(3, (t - (last || t)) / 16.7); last = t;
+      surfaces.forEach((sf) => { sf.rect = sf.el.getBoundingClientRect(); });
       ctx.clearRect(0, 0, w, h); ctx.fillStyle = ink;
+      const ox = (par.x || 0), oy = (par.y || 0);
       for (const f of flakes) {
+        const py = f.y;
         f.y += (f.s + f.r * 0.2) * k; f.p += 0.012 * k; f.x += Math.sin(f.p) * 0.35 * k;
-        if (f.y > h + 10) Object.assign(f, make(false));
+        let landed = false;
+        for (const sf of surfaces) {
+          const r = sf.rect;
+          if (!visible(r) || f.x < r.left || f.x >= r.right) continue;
+          const i = Math.min(sf.h.length - 1, Math.floor((f.x - r.left) / COL));
+          const [off, cap] = edge(sf, i), top = r.top + off - sf.h[i];
+          if (py < top && f.y >= top) {
+            const add = f.r * 1.1;
+            sf.h[i] = Math.min(MAXH * cap, sf.h[i] + add);
+            if (i > 0) sf.h[i - 1] = Math.min(MAXH * edge(sf, i - 1)[1], sf.h[i - 1] + add * 0.5);
+            if (i < sf.h.length - 1) sf.h[i + 1] = Math.min(MAXH * edge(sf, i + 1)[1], sf.h[i + 1] + add * 0.5);
+            landed = true; break;
+          }
+        }
+        if (landed || f.y > h + 10) { Object.assign(f, make(false)); continue; }
         if (f.x > w + 10) f.x = -10; else if (f.x < -10) f.x = w + 10;
-        ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+        const dz = f.r * 4;
+        ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x + ox * dz, f.y + oy * dz, f.r, 0, 6.283); ctx.fill();
+      }
+      /* brushed-off snow falls with gravity and is gone */
+      for (let j = debris.length - 1; j >= 0; j--) {
+        const d = debris[j];
+        d.vy += 0.12 * k; d.x += d.vx * k; d.y += d.vy * k; d.a -= 0.006 * k;
+        if (d.y > h + 10 || d.a <= 0) { debris.splice(j, 1); continue; }
+        ctx.globalAlpha = d.a; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+      }
+      /* the caps, smoothed a little each frame so they read as drifts */
+      ctx.globalAlpha = 1; ctx.fillStyle = capInk;
+      for (const sf of surfaces) {
+        const r = sf.rect, H = sf.h;
+        if (!visible(r)) continue;
+        for (let i = 1; i < H.length - 1; i++) H[i] = H[i] * 0.98 + (H[i - 1] + H[i + 1]) * 0.01;
+        for (let i = 0; i < H.length; i++) { const lim = MAXH * edge(sf, i)[1]; if (!(H[i] > 0)) H[i] = 0; else if (H[i] > lim) H[i] = lim; }
+        let any = false; for (let i = 0; i < H.length; i++) if (H[i] > 0.4) { any = true; break; }
+        if (!any) continue;
+        ctx.beginPath();
+        ctx.moveTo(r.left, r.top + edge(sf, 0)[0]);
+        for (let i = 0; i < H.length; i++) { const [off] = edge(sf, i); ctx.lineTo(r.left + i * COL + COL / 2, r.top + off - H[i]); }
+        for (let i = H.length - 1; i >= 0; i--) { const [off] = edge(sf, i); ctx.lineTo(r.left + i * COL + COL / 2, r.top + off + 0.5); }
+        ctx.closePath(); ctx.fill();
       }
       raf = requestAnimationFrame(tick);
     };
+    /* brushing: anything within reach of the pointer or finger along a cap tumbles off */
+    const brush = (x, y) => {
+      if (!raf) return;
+      for (const sf of surfaces) {
+        const r = sf.rect || sf.el.getBoundingClientRect();
+        if (x < r.left - 6 || x > r.right + 6 || y < r.top - 22 || y > r.top + 14) continue;
+        const i0 = Math.max(0, Math.floor((x - r.left - 16) / COL)), i1 = Math.min(sf.h.length - 1, Math.ceil((x - r.left + 16) / COL));
+        for (let i = i0; i <= i1; i++) {
+          const hh = sf.h[i]; if (hh < 0.6) continue;
+          const [off] = edge(sf, i), cx = r.left + i * COL + COL / 2;
+          for (let q = 0; q < Math.min(3, Math.ceil(hh / 2.5)); q++) debris.push({ x: cx + (Math.random() - 0.5) * 3, y: r.top + off - Math.random() * hh, vx: (Math.random() - 0.5) * 1.6, vy: -Math.random() * 1.4, r: Math.random() * 1.2 + 0.8, a: 0.95 });
+          sf.h[i] = 0;
+        }
+      }
+      if (debris.length > 400) debris.splice(0, debris.length - 400);
+    };
+    addEventListener('pointermove', (e) => brush(e.clientX, e.clientY), { passive: true });
+    addEventListener('touchmove', (e) => { const tt = e.touches[0]; if (tt) brush(tt.clientX, tt.clientY); }, { passive: true });
     const start = () => { if (!raf) { size(); last = 0; raf = requestAnimationFrame(tick); } };
     const stop = () => { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); };
     addEventListener('resize', () => raf && size(), { passive: true });
@@ -578,6 +738,25 @@ html:not(.js) .tabbar__bubble { display: none; }
   reduce.addEventListener('change', syncWinter);
   syncWinter();
 
+  /* parallax state, eased toward the tilt of the phone or the pointer */
+  const parStep = () => {
+    par.x += (par.tx - par.x) * 0.08; par.y += (par.ty - par.y) * 0.08;
+    root.style.setProperty('--tx', par.x.toFixed(3)); root.style.setProperty('--ty', par.y.toFixed(3));
+    par.raf = Math.abs(par.tx - par.x) + Math.abs(par.ty - par.y) > 0.002 ? requestAnimationFrame(parStep) : 0;
+  };
+  const aim = (x, y) => { if (reduce.matches) return; par.tx = Math.max(-1, Math.min(1, x)); par.ty = Math.max(-1, Math.min(1, y)); if (!par.raf) par.raf = requestAnimationFrame(parStep); };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    addEventListener('pointermove', (e) => aim((e.clientX / innerWidth - 0.5) * 2, (e.clientY / innerHeight - 0.5) * 2), { passive: true });
+  } else if ('DeviceOrientationEvent' in window) {
+    let base = null;
+    const onTilt = (e) => { if (e.gamma == null) return; if (base === null) base = e.beta; aim(e.gamma / 22, (e.beta - base) / 22); };
+    const listen = () => addEventListener('deviceorientation', onTilt, { passive: true });
+    if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+      /* iPhone asks once, on the first tap */
+      addEventListener('touchend', () => { DeviceOrientationEvent.requestPermission().then((r) => { if (r === 'granted') listen(); }).catch(() => {}); }, { once: true });
+    } else listen();
+  }
+
   /* the bubble orbits the avatar: in front on the lower arc, behind it on the upper arc, lighting the rim of the avatar it faces; it is a drop of liquid glass: it stretches along its path on a spring, its surface ripples, a poke sets it wobbling */
   const bubble = $('.bubble'), ava = $('.hero .avatar'), sink = $('.avatar-sink');
   const PERIOD = 11000, TILT = -0.3;
@@ -590,8 +769,8 @@ html:not(.js) .tabbar__bubble { display: none; }
     if (!t0) t0 = t - 0.22 * PERIOD;
     const R = ava.offsetWidth / 2, th = ((t - t0) / PERIOD) * Math.PI * 2;
     const ex = Math.cos(th) * R * 1.6, ey = Math.sin(th) * R * 0.45;
-    const x = ex * Math.cos(TILT) - ey * Math.sin(TILT), y = ex * Math.sin(TILT) + ey * Math.cos(TILT);
-    const depth = Math.sin(th);
+    const depth = Math.sin(th), pz = 10 + 8 * depth;
+    const x = ex * Math.cos(TILT) - ey * Math.sin(TILT) + par.x * pz, y = ex * Math.sin(TILT) + ey * Math.cos(TILT) + par.y * pz;
     const sc = 0.72 + 0.28 * (depth + 1) / 2;
     const dt = prevT ? Math.min(48, t - prevT) : 16; prevT = t;
     if (prevX !== null) {
