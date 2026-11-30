@@ -30,7 +30,6 @@
 /* Hallmark · waive 59 · the profile column stacks cards like the Telegram app · a 120px gap breaks the profile into a landing page */
 /* Hallmark · waive 77 · the body is a 34rem Telegram profile column at every width · the phone column is the reference the user sent */
 /* Hallmark · waive 39b · action tiles and tab bar items are iOS tiles, icon over label · copied from the Telegram profile actions */
-/* Hallmark · waive 81 · span.rimglow is a light, not a picture slot · the blurred bloom of the contour light round the avatar */
 /* Hallmark · answered F8 · one scroll pattern, the collapsing Telegram header, on two layers: the avatar and the pattern; the tilt parallax is pointer and gyroscope, not scroll */
 /* Hallmark · dismissed 29 · one soft lightness step behind the avatar, as in the user's Telegram screenshot; the bars are iOS glass; the bubble's glow is the light the user asked it to cast on the avatar */
 
@@ -102,7 +101,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 .ico { width: 24px; height: 24px; }
 
-#snow { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: var(--z-raised); pointer-events: none; }
+#snow { position: fixed; left: 0; top: 0; width: 100%; height: 100lvh; z-index: 0; pointer-events: none; }
+/* the drifts live inside each block, so they scroll with it exactly */
+.act, .now, .empty { position: relative; }
+.cap { position: absolute; left: 0; top: -12px; width: 100%; height: 36px; pointer-events: none; }
 .page { position: relative; z-index: var(--z-base); max-width: var(--col); margin-inline: auto; padding-inline: var(--space-md); padding-bottom: calc(var(--space-4xl) + var(--space-lg)); }
 
 /* hero */
@@ -113,17 +115,12 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .avatar { position: relative; z-index: 2; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; transition: transform var(--dur-short) var(--ease-out); }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
 /* parallax: the scene shifts in layers with the phone's tilt or the pointer */
-.avatar, .rimglow { translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px); }
+.avatar { translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px); }
 .pattern { transform: translate3d(calc(var(--tx, 0) * -16px), calc(var(--ty, 0) * -12px), 0); }
 /* contour light from the bubble: only the rim of the avatar that faces it */
-.avatar::before, .avatar::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-  background: conic-gradient(from calc(var(--la, 125deg) - 80deg), transparent, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 80deg, transparent 160deg); }
-.avatar::after { -webkit-mask: radial-gradient(closest-side, transparent 66%, var(--mask-on) 97%, transparent 100%); mask: radial-gradient(closest-side, transparent 66%, var(--mask-on) 97%, transparent 100%); }
-.avatar::before { -webkit-mask: radial-gradient(closest-side, transparent 92%, var(--mask-on) 98%, transparent 100%); mask: radial-gradient(closest-side, transparent 92%, var(--mask-on) 98%, transparent 100%); }
-/* bloom: the same light spilling past the edge onto the page, blurred */
-.rimglow { position: absolute; inset: -28%; z-index: 2; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; opacity: var(--li, 0.7); filter: blur(9px);
-  background: conic-gradient(from calc(var(--la, 125deg) - 70deg), transparent, var(--color-bloom) 70deg, transparent 140deg);
-  -webkit-mask: radial-gradient(closest-side, transparent 50%, var(--mask-on) 64%, transparent 86%); mask: radial-gradient(closest-side, transparent 50%, var(--mask-on) 64%, transparent 86%); }
+.avatar::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: conic-gradient(from calc(var(--la, 125deg) - 75deg), transparent, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 40deg, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 110deg, transparent 150deg); }
+.avatar::before { mix-blend-mode: normal; -webkit-mask: radial-gradient(closest-side, transparent 86%, var(--mask-on) 91%, var(--mask-on) 99%, transparent 100%); mask: radial-gradient(closest-side, transparent 86%, var(--mask-on) 91%, var(--mask-on) 99%, transparent 100%); }
 .avatar:hover { transform: scale(1.03); }
 .avatar:active { transform: scale(0.97); }
 .avatar:focus-visible { outline-offset: 4px; }
@@ -179,9 +176,9 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .act:hover { background: var(--color-card-hover); }
 .act:active { transform: scale(0.95); }
 
-.menu { position: absolute; right: 0; top: calc(100% + 8px); width: 15rem; padding: var(--space-2xs) 0; border-radius: var(--radius-card); background: var(--color-float); box-shadow: 0 12px 32px var(--color-shadow); transform-origin: top right; opacity: 0; transform: scale(0.85); visibility: hidden; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
+.menu { position: absolute; right: 0; top: calc(100% + 8px); width: 15rem; padding: var(--space-2xs); overflow: clip; border-radius: var(--radius-card); background: var(--color-float); box-shadow: 0 12px 32px var(--color-shadow); transform-origin: top right; opacity: 0; transform: scale(0.85); visibility: hidden; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), visibility 0s linear var(--dur-short); }
 .menu.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-long) var(--ease-out), visibility 0s; }
-.menu button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-md); text-align: left; transition: background-color var(--dur-micro) var(--ease-out); }
+.menu button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); width: 100%; min-height: 44px; padding: var(--space-xs) var(--space-sm); border-radius: 16px; text-align: left; transition: background-color var(--dur-micro) var(--ease-out); }
 .menu button:hover, .menu button:focus-visible { background: var(--color-card-hover); }
 .menu button:active { background: var(--color-paper-3); }
 .menu button:focus-visible { outline-offset: -2px; }
@@ -443,7 +440,6 @@ html:not(.js) .tabbar__bubble { display: none; }
         <button class="avatar rise" type="button" aria-label="Открыть аватар eAera" style="--i:0">
           <img src="avatar.webp" alt="" width="360" height="360" fetchpriority="high">
         </button>
-        <span class="rimglow" aria-hidden="true"></span>
         <span class="bubble" data-loop aria-hidden="true">
           <span class="bubble__spec"></span>
           <span class="bubble__core"></span>
@@ -625,7 +621,10 @@ html:not(.js) .tabbar__bubble { display: none; }
     ctx.fillStyle = css.getPropertyValue('--color-cap').trim();
     const capInk = /^#0{6}$/.test(ctx.fillStyle) ? 'rgba(250,251,253,0.96)' : ctx.fillStyle;
     const COL = 3, MAXH = 8;
-    const surfaces = $$('.act, .now, .empty').map((el) => ({ el, h: null, rad: 0, rect: null }));
+    const surfaces = $$('.act, .now, .empty').map((el) => {
+      const cv = document.createElement('canvas'); cv.className = 'cap'; cv.setAttribute('aria-hidden', 'true'); el.append(cv);
+      return { el, cv, cx: cv.getContext('2d'), h: null, rad: 0, rect: null, drawn: false };
+    });
     let w = 0, h = 0, flakes = [], debris = [], raf = 0, last = 0;
     const make = (any) => {
       const big = Math.random() < 0.08;
@@ -641,6 +640,7 @@ html:not(.js) .tabbar__bubble { display: none; }
         const n = Math.max(4, Math.ceil(sf.el.offsetWidth / COL));
         if (!sf.h || sf.h.length !== n) sf.h = new Float32Array(n);
         sf.rad = Math.min(parseFloat(getComputedStyle(sf.el).borderTopLeftRadius) || 0, sf.el.offsetHeight / 2);
+        sf.cv.width = sf.el.offsetWidth * d; sf.cv.height = 36 * d; sf.cx.setTransform(d, 0, 0, d, 0, 0); sf.drawn = false;
       });
     };
     /* how far the rounded top edge drops at a given column, and how much snow that spot can hold */
@@ -684,20 +684,21 @@ html:not(.js) .tabbar__bubble { display: none; }
         if (d.y > h + 10 || d.a <= 0) { debris.splice(j, 1); continue; }
         ctx.globalAlpha = d.a; ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
       }
-      /* the caps, smoothed a little each frame so they read as drifts */
-      ctx.globalAlpha = 1; ctx.fillStyle = capInk;
+      /* the caps, smoothed a little each frame so they read as drifts, drawn inside each block */
       for (const sf of surfaces) {
-        const r = sf.rect, H = sf.h;
-        if (!visible(r)) continue;
+        const H = sf.h, g = sf.cx, W = sf.el.offsetWidth;
+        if (!visible(sf.rect)) continue;
         for (let i = 1; i < H.length - 1; i++) H[i] = H[i] * 0.98 + (H[i - 1] + H[i + 1]) * 0.01;
         for (let i = 0; i < H.length; i++) { const lim = MAXH * edge(sf, i)[1]; if (!(H[i] > 0)) H[i] = 0; else if (H[i] > lim) H[i] = lim; }
         let any = false; for (let i = 0; i < H.length; i++) if (H[i] > 0.4) { any = true; break; }
+        if (!any && !sf.drawn) continue;
+        g.clearRect(0, 0, W, 36); sf.drawn = any;
         if (!any) continue;
-        ctx.beginPath();
-        ctx.moveTo(r.left, r.top + edge(sf, 0)[0]);
-        for (let i = 0; i < H.length; i++) { const [off] = edge(sf, i); ctx.lineTo(r.left + i * COL + COL / 2, r.top + off - H[i]); }
-        for (let i = H.length - 1; i >= 0; i--) { const [off] = edge(sf, i); ctx.lineTo(r.left + i * COL + COL / 2, r.top + off + 0.5); }
-        ctx.closePath(); ctx.fill();
+        g.fillStyle = capInk; g.beginPath();
+        g.moveTo(0, 12 + edge(sf, 0)[0]);
+        for (let i = 0; i < H.length; i++) { const [off] = edge(sf, i); g.lineTo(i * COL + COL / 2, 12 + off - H[i]); }
+        for (let i = H.length - 1; i >= 0; i--) { const [off] = edge(sf, i); g.lineTo(i * COL + COL / 2, 12 + off + 0.5); }
+        g.closePath(); g.fill();
       }
       raf = requestAnimationFrame(tick);
     };
@@ -720,7 +721,7 @@ html:not(.js) .tabbar__bubble { display: none; }
     addEventListener('pointermove', (e) => brush(e.clientX, e.clientY), { passive: true });
     addEventListener('touchmove', (e) => { const tt = e.touches[0]; if (tt) brush(tt.clientX, tt.clientY); }, { passive: true });
     const start = () => { if (!raf) { size(); last = 0; raf = requestAnimationFrame(tick); } };
-    const stop = () => { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); };
+    const stop = () => { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); surfaces.forEach((sf) => { sf.cx.clearRect(0, 0, sf.cv.width, sf.cv.height); sf.drawn = false; }); };
     /* the canvas is as tall as the screen ever gets (100lvh), so the iPhone toolbar sliding away never forces a rebuild */
     let lastW = 0;
     addEventListener('resize', () => { if (raf && (innerWidth !== lastW || Math.abs(Math.max(innerHeight, c.clientHeight) - h) > 1)) { lastW = innerWidth; size(); } }, { passive: true });
@@ -830,7 +831,7 @@ html:not(.js) .tabbar__bubble { display: none; }
     bubble.style.zIndex = depth > 0 ? 3 : 1;
     /* the rim light: strongest when the bubble sits close to the avatar's edge, a little weaker from behind */
     const dist = Math.hypot(x, y), nearEdge = Math.max(0, 1 - Math.abs(dist - R) / (R * 1.1));
-    const li = Math.min(1, Math.pow(nearEdge, 0.7) * (depth > 0 ? 1.1 : 0.9));
+    const li = Math.min(1, (0.4 + 0.9 * nearEdge) * (depth > 0 ? 1 : 0.85));
     sink.style.setProperty('--la', ((Math.atan2(x, -y) * 180) / Math.PI).toFixed(1) + 'deg');
     sink.style.setProperty('--li', li.toFixed(3));
     orbitRaf = requestAnimationFrame(orbit);
