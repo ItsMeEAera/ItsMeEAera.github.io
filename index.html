@@ -71,6 +71,7 @@
   --color-core: oklch(98% 0.05 210);
   --color-caustic: oklch(96% 0.06 210 / 0.5);
   --mask-on: oklch(0% 0.005 252);
+  --mask-soft: oklch(0% 0.005 252 / 0.3);
   --color-shine: oklch(100% 0 0 / 0.7);
   --color-status: oklch(93% 0.06 225);
   --color-snow: oklch(98% 0.006 240);
@@ -118,9 +119,17 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
 .avatar { translate: calc(var(--tx, 0) * 5px) calc(var(--ty, 0) * 4px); }
 .pattern { transform: translate3d(calc(var(--tx, 0) * -16px), calc(var(--ty, 0) * -12px), 0); }
 /* contour light from the bubble: only the rim of the avatar that faces it */
-.avatar::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
-  background: conic-gradient(from calc(var(--la, 125deg) - 75deg), transparent, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 40deg, color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 110deg, transparent 150deg); }
-.avatar::before { mix-blend-mode: normal; -webkit-mask: radial-gradient(closest-side, transparent 86%, var(--mask-on) 91%, var(--mask-on) 99%, transparent 100%); mask: radial-gradient(closest-side, transparent 86%, var(--mask-on) 91%, var(--mask-on) 99%, transparent 100%); }
+.avatar::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 50%; pointer-events: none;
+  /* a rim light: brightest at the point facing the bubble, fading smoothly round the edge */
+  background: conic-gradient(from calc(var(--la, 125deg) - 80deg), transparent 0deg,
+    color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 18%), transparent) 25deg,
+    color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 60%), transparent) 52deg,
+    color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 100%), transparent) 80deg,
+    color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 60%), transparent) 108deg,
+    color-mix(in oklab, var(--color-glow) calc(var(--li, 0.7) * 18%), transparent) 135deg, transparent 160deg);
+  /* a crisp line on the very edge, with the light wrapping a few pixels inward */
+  -webkit-mask: radial-gradient(closest-side, transparent 82%, var(--mask-soft) 92%, var(--mask-on) 96%, var(--mask-on) 99.3%, transparent 100%);
+  mask: radial-gradient(closest-side, transparent 82%, var(--mask-soft) 92%, var(--mask-on) 96%, var(--mask-on) 99.3%, transparent 100%); }
 .avatar:hover { transform: scale(1.03); }
 .avatar:active { transform: scale(0.97); }
 .avatar:focus-visible { outline-offset: 4px; }
